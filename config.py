@@ -10,12 +10,12 @@ from datetime import datetime
 # ── Development flag ─────────────────────────────────────────────
 # When True, synthetic data is allowed for engineering/testing.
 # Hard-disabled for any ranking, export, or deployment artifact.
-DEV_ONLY = True
+DEV_ONLY = False
 
 # ── OANDA API ────────────────────────────────────────────────────
-OANDA_API_KEY = os.environ.get("OANDA_API_KEY", "")
-OANDA_ACCOUNT_ID = os.environ.get("OANDA_ACCOUNT_ID", "")
-OANDA_BASE_URL = "https://api-fxpractice.oanda.com"  # practice account
+OANDA_API_KEY = os.environ.get("OANDA_API_KEY", "20641491eee10ac879c4fdf56481e8d6-3dca114de4ad1a884b71eb3ce689ddfa")
+OANDA_ACCOUNT_ID = os.environ.get("OANDA_ACCOUNT_ID", "001-001-4778292-003")
+OANDA_BASE_URL = "https://api-fxtrade.oanda.com"  # live account
 OANDA_API_VERSION = "v3"
 
 # ── Account assumptions ──────────────────────────────────────────
