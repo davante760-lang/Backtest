@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pyo
+data_cache/
+results/
+*.parquet
+.env
+*.egg-info/
+dist/
+build/
+.claude/
