@@ -6,6 +6,16 @@ import os
 import hashlib
 import json
 from datetime import datetime
+from pathlib import Path
+
+# Load .env file if present (keeps secrets out of code)
+_env_path = Path(__file__).parent / ".env"
+if _env_path.exists():
+    for line in _env_path.read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, val = line.split("=", 1)
+            os.environ.setdefault(key.strip(), val.strip())
 
 # ── Development flag ─────────────────────────────────────────────
 # When True, synthetic data is allowed for engineering/testing.
@@ -13,8 +23,8 @@ from datetime import datetime
 DEV_ONLY = False
 
 # ── OANDA API ────────────────────────────────────────────────────
-OANDA_API_KEY = os.environ.get("OANDA_API_KEY", "20641491eee10ac879c4fdf56481e8d6-3dca114de4ad1a884b71eb3ce689ddfa")
-OANDA_ACCOUNT_ID = os.environ.get("OANDA_ACCOUNT_ID", "001-001-4778292-003")
+OANDA_API_KEY = os.environ.get("OANDA_API_KEY", "")
+OANDA_ACCOUNT_ID = os.environ.get("OANDA_ACCOUNT_ID", "")
 OANDA_BASE_URL = "https://api-fxtrade.oanda.com"  # live account
 OANDA_API_VERSION = "v3"
 
