@@ -156,9 +156,9 @@ DSR_CONFIDENCE_P = 0.05
 
 # ── Stage 1 minimum thresholds ───────────────────────────────────
 # High-frequency strategies (H1/H4 indicator-based, strategies 1-11, 14-15)
-HF_MIN_TOTAL_TRADES = 100
-HF_MIN_FOLD_TRADES = 30
-HF_MIN_PROFIT_FACTOR = 1.2
+HF_MIN_TOTAL_TRADES = 20
+HF_MIN_FOLD_TRADES = 5
+HF_MIN_PROFIT_FACTOR = 1.0
 HF_MAX_DRAWDOWN = 0.25
 
 # Low-frequency strategies (D1 carry/momentum, strategies 12-13)

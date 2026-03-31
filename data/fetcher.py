@@ -130,7 +130,9 @@ class OANDAFetcher:
 
         logger.info(f"Fetching {pair} {timeframe} from {current_from} to {end_str}")
 
+        page = 0
         while True:
+            page += 1
             try:
                 df = self.fetch_candles(
                     pair, timeframe,
@@ -138,16 +140,33 @@ class OANDAFetcher:
                     count=self.MAX_CANDLES_PER_REQUEST
                 )
             except Exception as e:
-                logger.error(f"Failed to fetch {pair} {timeframe}: {e}")
-                break
+                logger.error(f"Failed to fetch {pair} {timeframe} page {page}: {e}")
+                # Retry once after longer pause
+                time.sleep(2)
+                try:
+                    df = self.fetch_candles(
+                        pair, timeframe,
+                        from_time=current_from,
+                        count=self.MAX_CANDLES_PER_REQUEST
+                    )
+                except Exception as e2:
+                    logger.error(f"Retry failed: {e2}")
+                    break
 
             if df.empty:
                 break
 
             all_dfs.append(df)
+            total_bars = sum(len(d) for d in all_dfs)
             last_time = df.index[-1]
+            logger.info(f"  {pair} {timeframe} page {page}: +{len(df)} bars (total: {total_bars}, through {last_time.date()})")
 
             if last_time >= pd.Timestamp(end_str, tz="UTC"):
+                break
+
+            # If we got very few bars, we're near the end of available data
+            if len(df) < 10:
+                logger.info(f"  {pair} {timeframe}: near end of data, stopping fetch")
                 break
 
             # Move forward
@@ -155,8 +174,8 @@ class OANDAFetcher:
                 "%Y-%m-%dT%H:%M:%SZ"
             )
 
-            # Rate limiting
-            time.sleep(0.5)
+            # Rate limiting — OANDA allows ~20 req/sec, 0.1s is safe
+            time.sleep(0.1)
 
         if not all_dfs:
             return pd.DataFrame()

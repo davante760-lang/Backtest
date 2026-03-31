@@ -243,6 +243,7 @@ class WalkForwardEngine:
             cash=config.INITIAL_EQUITY,
             commission=0,  # we handle spread/slippage separately
             exclusive_orders=True,
+            finalize_trades=True,
         )
 
         stats = bt.run()

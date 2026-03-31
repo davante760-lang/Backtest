@@ -354,7 +354,7 @@ def main():
     # Slippage sensitivity
     sensitivity_df = slippage_sensitivity(ranked[:10])
     if not sensitivity_df.empty:
-        fragile = sensitivity_df[sensitivity_df.get("fragile", False) == True]
+        fragile = sensitivity_df[sensitivity_df["fragile"] == True] if "fragile" in sensitivity_df.columns else pd.DataFrame()
         if len(fragile) > 0:
             print(f"  WARNING: {len(fragile)} strategies fragile under 1.0 pip slippage")
 

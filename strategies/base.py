@@ -119,14 +119,28 @@ class ForexStrategyBase(Strategy):
         self._bars_in_trade = 0
         self._entry_bar = len(self.data) - 1
 
+    def _get_active_trade(self):
+        """Get the current active trade (backtesting.py v0.6.5 compatible)."""
+        if self.trades:
+            return self.trades[-1]
+        return None
+
     def _manage_position(self):
         """Manage open position: trailing stop and time stop."""
-        # Time stop
+        trade = self._get_active_trade()
+
+        # Time stop — close if not in profit after N bars
         if self.time_stop_bars and self._bars_in_trade >= self.time_stop_bars:
-            if self.position.is_long and self.data.Close[-1] <= self.position.entry_price:
-                self.position.close()
-                return
-            elif self.position.is_short and self.data.Close[-1] >= self.position.entry_price:
+            if trade:
+                entry = trade.entry_price
+                if self.position.is_long and self.data.Close[-1] <= entry:
+                    self.position.close()
+                    return
+                elif self.position.is_short and self.data.Close[-1] >= entry:
+                    self.position.close()
+                    return
+            else:
+                # No trade reference, just close
                 self.position.close()
                 return
 
@@ -138,19 +152,21 @@ class ForexStrategyBase(Strategy):
 
             trail_dist = self.atr_trail_mult * current_atr
 
-            if self.position.is_long:
+            if trade and self.position.is_long:
                 if self.data.High[-1] > self._trail_price:
                     self._trail_price = self.data.High[-1]
                 new_sl = self._trail_price - trail_dist
-                if new_sl > (self.position.sl or 0):
-                    self.position.sl = new_sl
+                current_sl = trade.sl if trade.sl else 0
+                if new_sl > current_sl:
+                    trade.sl = new_sl
 
-            elif self.position.is_short:
+            elif trade and self.position.is_short:
                 if self.data.Low[-1] < self._trail_price:
                     self._trail_price = self.data.Low[-1]
                 new_sl = self._trail_price + trail_dist
-                if self.position.sl is None or new_sl < self.position.sl:
-                    self.position.sl = new_sl
+                current_sl = trade.sl if trade.sl else float('inf')
+                if new_sl < current_sl:
+                    trade.sl = new_sl
 
     def _is_active_session(self) -> bool:
         """Check if current bar is in London or NY session."""
